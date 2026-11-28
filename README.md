@@ -28,6 +28,7 @@ npm run dev
 ```
 
 Open the Vite URL shown in the terminal. The UI defaults to Click charts; demand, inventory, and service charts remain available.
+The editorial homepage is at /; open the task workspace at /app. Workspace sections and task/run details have separate direct URLs.
 
 ## Generate and export
 

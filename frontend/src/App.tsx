@@ -5,7 +5,8 @@ import {
   FlaskConical, Image as ImageIcon, Layers3, LockKeyhole, Menu, Plus, RefreshCw,
   Search, Settings2, ShieldCheck, Sparkles, Target, X,
 } from "lucide-react";
-import "./click.css";
+import LandingPage from "./LandingPage";
+import "./workspace.css";
 
 const API = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://127.0.0.1:8001" : "");
 
@@ -49,6 +50,26 @@ const sections: { id: Section; label: string; icon: typeof BarChart3 }[] = [
   { id: "settings", label: "Settings", icon: Settings2 },
 ];
 
+function readRoute(): { isHome: boolean; section: Section; taskId: string | null; runId: string | null } {
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/" || path === "/home") return { isHome: true, section: "overview", taskId: null, runId: null };
+  const parts = path.split("/").filter(Boolean);
+  const route = parts[1] ?? "";
+  if (route === "tasks" && parts[2]) return { isHome: false, section: "detail", taskId: parts[2], runId: null };
+  if (route === "results" && parts[2]) return { isHome: false, section: "results", taskId: null, runId: parts[2] };
+  const sectionByRoute: Record<string, Section> = { "": "overview", create: "create", tasks: "library", evaluations: "evaluations", runs: "runs", results: "results", harbor: "harbor", settings: "settings" };
+  return { isHome: false, section: sectionByRoute[route] ?? "overview", taskId: null, runId: null };
+}
+
+function routeForSection(section: Section, resourceId?: string | null): string {
+  if (section === "overview") return "/app";
+  if (section === "create") return "/app/create";
+  if (section === "library") return "/app/tasks";
+  if (section === "detail") return resourceId ? `/app/tasks/${encodeURIComponent(resourceId)}` : "/app/tasks";
+  if (section === "results") return resourceId ? `/app/results/${encodeURIComponent(resourceId)}` : "/app/results";
+  return `/app/${section}`;
+}
+
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     ...init,
@@ -62,15 +83,17 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 function App() {
-  const [section, setSection] = useState<Section>("overview");
+  const initialRoute = readRoute();
+  const [section, setSection] = useState<Section>(initialRoute.section);
+  const [isHome, setIsHome] = useState(initialRoute.isHome);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [models, setModels] = useState<Model[]>([]);
   const [modelPolicy, setModelPolicy] = useState({ liveAvailable: false, personalSpend: false, maxCalls: 20 });
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [exports, setExports] = useState<HarborExport[]>([]);
-  const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
-  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [activeTaskId, setActiveTaskId] = useState<string | null>(initialRoute.taskId);
+  const [activeRunId, setActiveRunId] = useState<string | null>(initialRoute.runId);
   const [activeRun, setActiveRun] = useState<RunDetail | null>(null);
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
   const [loading, setLoading] = useState(true);
@@ -135,7 +158,17 @@ function App() {
     }
   }
 
-  useEffect(() => { void refreshAll(true); }, []);
+  useEffect(() => { void refreshAll(true); if (initialRoute.runId) void refreshRun(initialRoute.runId); }, []);
+  useEffect(() => {
+    const restoreRoute = () => {
+      const route = readRoute();
+      setIsHome(route.isHome); setSection(route.section); setPageError(""); setNotice(null);
+      if (route.taskId) setActiveTaskId(route.taskId);
+      if (route.runId) { setActiveRunId(route.runId); setActiveRun(null); void refreshRun(route.runId); }
+    };
+    window.addEventListener("popstate", restoreRoute);
+    return () => window.removeEventListener("popstate", restoreRoute);
+  }, []);
   useEffect(() => {
     if (!activeRunId || !activeRun || !["queued", "running"].includes(activeRun.status)) return;
     const timer = window.setInterval(() => { void refreshRun(activeRunId); void refreshAll(); }, 1500);
@@ -159,11 +192,19 @@ function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [confirmLive]);
 
-  function navigate(next: Section) {
-    setPageError(""); setNotice(null); setSection(next);
-    if (next === "results" && !activeRun && runs.length) {
+  function navigate(next: Section, resourceId?: string) {
+    setPageError(""); setNotice(null); setIsHome(false); setSection(next);
+    window.history.pushState({}, "", routeForSection(next, resourceId ?? (next === "detail" ? activeTaskId : next === "results" ? activeRunId : null)));
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (next === "results" && !resourceId && !activeRun && runs.length) {
       const run = runs[0]; setActiveRunId(run.id); void refreshRun(run.id);
     }
+  }
+
+  function goHome() {
+    setIsHome(true); setPageError(""); setNotice(null); setMobileMenuOpen(false);
+    window.history.pushState({}, "", "/");
+    window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   async function createTask(event: React.FormEvent<HTMLFormElement>) {
@@ -171,7 +212,7 @@ function App() {
     try {
       const task = await api<Task>("/api/tasks/generate", { method: "POST", body: JSON.stringify({ chart_type: chartType, domain, question_type: questionType, difficulty, item_count: itemCount, ...(seed.trim() ? { seed: Number(seed) } : {}) }) });
       setTasks((previous) => [task, ...previous.filter((item) => item.id !== task.id)]);
-      setActiveTaskId(task.id); setExportTaskId(task.id); setNotice({ tone: "success", text: "Task generated and validation checks passed." }); setSection("detail");
+      setActiveTaskId(task.id); setExportTaskId(task.id); navigate("detail", task.id); setNotice({ tone: "success", text: "Task generated and validation checks passed." });
     } catch (error) {
       setPageError(error instanceof Error ? error.message : "Task generation failed.");
     } finally { setBusy(false); }
@@ -190,7 +231,7 @@ function App() {
     setBusy(true); setPageError("");
     try {
       const run = await api<RunDetail>("/api/runs", { method: "POST", body: JSON.stringify({ mode: "live", task_ids: selectedTaskIds, model_ids: selectedModelIds, confirm_usage: true, max_calls: modelPolicy.maxCalls, max_cost_usd: Number(costCeiling) }) });
-      setActiveRun(run); setActiveRunId(run.id); setConfirmLive(false); setUsageApproved(false); setSection("results"); void refreshRun(run.id);
+      setActiveRun(run); setActiveRunId(run.id); setConfirmLive(false); setUsageApproved(false); navigate("results", run.id); void refreshRun(run.id);
       setNotice({ tone: "info", text: "Live run queued. No model response is shown until a provider returns one." });
     } catch (error) { setPageError(error instanceof Error ? error.message : "Live run could not be started."); setConfirmLive(false); setUsageApproved(false); }
     finally { setBusy(false); }
@@ -208,13 +249,15 @@ function App() {
   }
 
   async function openRun(runId: string) {
-    setActiveRunId(runId); setActiveRun(null); setSection("results"); await refreshRun(runId);
+    setActiveRunId(runId); setActiveRun(null); navigate("results", runId); await refreshRun(runId);
   }
 
   const pageTitle: Record<Section, string> = {
     overview: "Overview", create: "Create tasks", library: "Task library", detail: "Task detail",
     evaluations: "Evaluation runs", runs: "Run history", results: "Results", harbor: "Harbor export", settings: "Settings",
   };
+
+  if (isHome) return <LandingPage apiStatus={apiStatus} onOpenWorkspace={() => navigate("overview")} onOpenSettings={() => navigate("settings")} />;
 
   return (
     <div className="app-shell">
@@ -232,7 +275,7 @@ function App() {
       </aside>
 
       <main className="main-area">
-        <header className="topbar"><button className="menu-toggle" aria-label="Open navigation menu" aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}><Menu size={19} /></button><div className="breadcrumbs"><span>Vizu</span><span className="crumb-sep">/</span><b>{pageTitle[section]}</b></div><div className="topbar-actions"><div className={`connection ${apiStatus === "online" ? "connected" : ""}`}><span />{apiStatus === "online" ? "Connected" : apiStatus === "checking" ? "Connecting" : "Unavailable"}</div><button className="icon-button" aria-label="Settings" onClick={() => navigate("settings")}><CircleHelp size={18} /></button><div className="top-avatar" aria-label="Vizu">V</div></div></header>
+        <header className="topbar"><button className="menu-toggle" aria-label="Open navigation menu" aria-expanded={mobileMenuOpen} aria-controls="main-navigation" onClick={() => setMobileMenuOpen((open) => !open)}><Menu size={19} /></button><div className="breadcrumbs"><button className="breadcrumb-home" onClick={goHome}>Vizu</button><span className="crumb-sep">/</span><b>{pageTitle[section]}</b></div><div className="topbar-actions"><div className={`connection ${apiStatus === "online" ? "connected" : ""}`}><span />{apiStatus === "online" ? "Connected" : apiStatus === "checking" ? "Connecting" : "Unavailable"}</div><button className="icon-button" aria-label="Settings" onClick={() => navigate("settings")}><CircleHelp size={18} /></button><div className="top-avatar" aria-label="Vizu">V</div></div></header>
         <div className="page-content">
           <div className="page-heading"><div><div className="eyebrow"><span className="eyebrow-dot" />VIZU WORKSPACE</div><h1>{pageTitle[section]}</h1><p>{subtitle(section)}</p></div><div className="heading-actions"><button className="button button-quiet" onClick={() => void refreshAll()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""} />Refresh</button>{section !== "create" && <button className="button button-primary" onClick={() => navigate("create")}><Plus size={16} />New task</button>}</div></div>
           {notice && <div className={`notice ${notice.tone}`} role="status"><span>{notice.tone === "success" ? <Check size={16} /> : notice.tone === "error" ? <AlertTriangle size={16} /> : <CircleHelp size={16} />}</span><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}
@@ -247,9 +290,9 @@ function App() {
 
   function renderPage() {
     switch (section) {
-      case "overview": return <Overview tasks={tasks} runs={runs} models={models} onTask={(id) => { setActiveTaskId(id); setSection("detail"); }} onRun={openRun} onNavigate={navigate} />;
+      case "overview": return <Overview tasks={tasks} runs={runs} models={models} onTask={(id) => { setActiveTaskId(id); navigate("detail", id); }} onRun={openRun} onNavigate={navigate} />;
       case "create": return <CreateTask chartType={chartType} setChartType={setChartType} domain={domain} setDomain={setDomain} questionType={questionType} setQuestionType={setQuestionType} difficulty={difficulty} setDifficulty={setDifficulty} itemCount={itemCount} setItemCount={setItemCount} seed={seed} setSeed={setSeed} busy={busy} onSubmit={createTask} />;
-      case "library": return <TaskLibrary tasks={filteredTasks} query={search} setQuery={setSearch} onTask={(id) => { setActiveTaskId(id); setSection("detail"); }} onCreate={() => navigate("create")} />;
+      case "library": return <TaskLibrary tasks={filteredTasks} query={search} setQuery={setSearch} onTask={(id) => { setActiveTaskId(id); navigate("detail", id); }} onCreate={() => navigate("create")} />;
       case "detail": return <TaskDetail task={activeTask} imageUrl={activeImage} onLibrary={() => navigate("library")} onEvaluate={() => { if (activeTask) setSelectedTaskIds((old) => old.includes(activeTask.id) ? old : [...old, activeTask.id]); navigate("evaluations"); }} onExport={() => { if (activeTask) setExportTaskId(activeTask.id); navigate("harbor"); }} />;
       case "evaluations": return <Evaluations tasks={tasks} models={models} policy={modelPolicy} selectedTaskIds={selectedTaskIds} toggleTask={toggleTask} selectedModelIds={selectedModelIds} toggleModel={toggleModel} costCeiling={costCeiling} setCostCeiling={setCostCeiling} busy={busy} onLive={() => { if (!selectedTaskIds.length || !selectedModelIds.length) { setPageError("Select tasks and at least one available model before continuing."); return; } setUsageApproved(false); setConfirmLive(true); }} />;
       case "runs": return <RunHistory runs={runs} tasks={tasks} models={models} onRun={openRun} onEvaluation={() => navigate("evaluations")} />;
