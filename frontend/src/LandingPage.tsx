@@ -80,7 +80,7 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
           <div className="workflow-heading"><h2 id="demo-title">Questions from<br /><em>your charts.</em></h2><p>See a sample task in Vizu.</p></div>
           <div className="demo-product-card">
             <div className="demo-chart-card">
-              <div className="preview-topline"><span>WEEKLY ORDERS</span><span>ILLUSTRATIVE</span></div>
+              <div className="demo-preview-topline"><span className="demo-wordmark"><span className="brand-bars demo-brand-bars"><i /><i /></span><b>VIZU</b></span><span>WEEKLY ORDERS</span><span>SAMPLE DATA</span></div>
               <div className="preview-image-wrap">
                 <svg className="sample-operations-chart" viewBox="0 0 720 260" role="img" aria-label="Sample chart: weekly orders for four regions, with East highest at 740">
                   <g className="chart-grid"><path d="M74 40H680M74 92H680M74 144H680M74 196H680" /></g>

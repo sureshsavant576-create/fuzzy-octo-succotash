@@ -37,6 +37,10 @@ body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
 .demo-section{padding-bottom:80px}
 .demo-product-card{display:grid;grid-template-columns:1.25fr .75fr;gap:0;border:1px solid var(--line);background:rgba(255,255,255,.44)}
 .demo-chart-card{min-width:0;padding:20px;border-right:1px solid var(--line)}
+.demo-preview-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid var(--line);color:#777872;font:8px var(--mono);letter-spacing:.14em}
+.demo-wordmark{display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.demo-wordmark>b{font:500 15px/1 var(--serif);letter-spacing:-.04em}
+.demo-brand-bars{gap:2px}.demo-brand-bars i{width:12px}.demo-brand-bars i+i{width:17px}
 .demo-chart-card .preview-image-wrap{height:300px;margin-top:16px}
 .demo-chart-footer{display:flex;justify-content:space-between;gap:12px;padding-top:13px;color:#82837c;font:8px var(--mono);letter-spacing:.15em}
 .demo-chart-footer b{font-weight:400;color:var(--forest)}
@@ -46,4 +50,4 @@ body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
 .demo-task-rule{width:100%;height:1px;margin-bottom:22px;background:var(--line)}
 .demo-task-card> b{margin-top:8px;color:var(--ink);font:500 17px var(--serif)}
 .demo-sample-tag{margin:26px 0 20px;padding:7px 9px;border:1px solid var(--line);color:#73746e;font:7px var(--mono);letter-spacing:.12em}
-@media(max-width:650px){.demo-section{padding-bottom:54px}.demo-product-card{grid-template-columns:1fr}.demo-chart-card{padding:12px;border-right:0;border-bottom:1px solid var(--line)}.demo-chart-card .preview-image-wrap{height:220px}.demo-chart-footer{font-size:7px;letter-spacing:.08em}.demo-task-card{padding:22px 18px}.demo-task-card h3{font-size:32px}}
+@media(max-width:650px){.demo-section{padding-bottom:54px}.demo-product-card{grid-template-columns:1fr}.demo-chart-card{padding:12px;border-right:0;border-bottom:1px solid var(--line)}.demo-preview-topline{font-size:7px;letter-spacing:.08em}.demo-wordmark>b{font-size:13px}.demo-chart-card .preview-image-wrap{height:220px}.demo-chart-footer{font-size:7px;letter-spacing:.08em}.demo-task-card{padding:22px 18px}.demo-task-card h3{font-size:32px}}
