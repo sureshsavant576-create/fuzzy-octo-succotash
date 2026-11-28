@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, BarChart3, Boxes, Database,
+  ArrowRight, ArrowUpRight, BarChart3, Boxes, Database, Layers3,
   LockKeyhole, Menu, X,
 } from "lucide-react";
 import "./landing.css";
@@ -40,7 +40,7 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
       <div className="editorial-guides" aria-hidden="true"><span /><span /><span /></div>
       <header className={`editorial-header ${scrolled ? "is-scrolled" : ""}`}>
         <a className="editorial-brand" href="#top" aria-label="Vizu home" onClick={(event) => { event.preventDefault(); goTo("top"); }}>
-          <span className="brand-bars"><i /><i /></span><span>VIZU</span>
+          <span className="vizu-logo-icon"><Layers3 size={16} strokeWidth={2} /></span><span>VIZU</span>
         </a>
         <nav className={`editorial-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           <a href="#product" onClick={(event) => { event.preventDefault(); goTo("product"); }}>PRODUCT</a>
@@ -80,7 +80,7 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
           <div className="workflow-heading"><h2 id="demo-title">Questions from<br /><em>your charts.</em></h2><p>See a sample task in Vizu.</p></div>
           <div className="demo-product-card">
             <div className="demo-chart-card">
-              <div className="demo-preview-topline"><span className="demo-wordmark"><span className="brand-bars demo-brand-bars"><i /><i /></span><b>VIZU</b></span><span>WEEKLY ORDERS</span><span>SAMPLE DATA</span></div>
+              <div className="preview-topline"><span>WEEKLY ORDERS</span><span>SAMPLE DATA</span></div>
               <div className="preview-image-wrap">
                 <svg className="sample-operations-chart" viewBox="0 0 720 260" role="img" aria-label="Sample chart: weekly orders for four regions, with East highest at 740">
                   <g className="chart-grid"><path d="M74 40H680M74 92H680M74 144H680M74 196H680" /></g>
@@ -115,7 +115,7 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
         </section>
       </main>
 
-      <footer className="editorial-footer"><a className="editorial-brand" href="#top" onClick={(event) => { event.preventDefault(); goTo("top"); }}><span className="brand-bars"><i /><i /></span><span>VIZU</span></a><span>VISUAL EVALUATION</span><button onClick={onOpenWorkspace}>OPEN VIZU <ArrowUpRight size={13} /></button></footer>
+      <footer className="editorial-footer"><a className="editorial-brand" href="#top" onClick={(event) => { event.preventDefault(); goTo("top"); }}><span className="vizu-logo-icon"><Layers3 size={15} strokeWidth={2} /></span><span>VIZU</span></a><span>VISUAL EVALUATION</span><button onClick={onOpenWorkspace}>OPEN VIZU <ArrowUpRight size={13} /></button></footer>
       <div className="sr-only" aria-live="polite">{apiStatus === "online" ? "Vizu service connected" : apiStatus === "offline" ? "Vizu service unavailable" : "Connecting to Vizu"}</div>
     </div>
   );

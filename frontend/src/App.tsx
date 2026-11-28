@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertTriangle, ArrowDownToLine, ArrowRight, BarChart3, Boxes,
   Check, ChevronDown, CircleHelp, Clock3, Database, Eye, FileDown,
-  FlaskConical, Image as ImageIcon, LockKeyhole, Menu, Plus, RefreshCw,
+  FlaskConical, Image as ImageIcon, Layers3, LockKeyhole, Menu, Plus, RefreshCw,
   Search, Settings2, ShieldCheck, Sparkles, Target, X,
 } from "lucide-react";
 import LandingPage from "./LandingPage";
@@ -262,7 +262,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand-row"><span className="workspace-brand-lines" aria-hidden="true"><i /><i /></span><div><strong>VIZU</strong><small>VISUAL EVALUATION</small></div></div>
+        <div className="brand-row"><div className="brand-mark"><Layers3 size={18} strokeWidth={2.3} /></div><div><strong>VIZU</strong><small>VISUAL EVALUATION</small></div></div>
         <div className="workspace-picker"><div className="workspace-avatar">V</div><div><span>Workspace</span><small>Task library and evaluations</small></div><ChevronDown size={15} /></div>
         <div className="nav-label">WORKSPACE</div>
         <nav id="main-navigation" className={`nav-list ${mobileMenuOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
