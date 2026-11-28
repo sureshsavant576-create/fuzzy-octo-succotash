@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Activity, AlertTriangle, ArrowDownToLine, ArrowRight, BarChart3, Boxes,
   Check, ChevronDown, CircleHelp, Clock3, Database, Eye, FileDown,
-  FlaskConical, Image as ImageIcon, Layers3, LockKeyhole, Menu, Plus, RefreshCw,
+  FlaskConical, Image as ImageIcon, LockKeyhole, Menu, Plus, RefreshCw,
   Search, Settings2, ShieldCheck, Sparkles, Target, X,
 } from "lucide-react";
 import LandingPage from "./LandingPage";
@@ -262,7 +262,7 @@ function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand-row"><div className="brand-mark"><Layers3 size={19} strokeWidth={2.5} /></div><div><strong>Vizu</strong><small>VISUAL TASK FACTORY</small></div></div>
+        <div className="brand-row"><span className="workspace-brand-lines" aria-hidden="true"><i /><i /></span><div><strong>VIZU</strong><small>VISUAL EVALUATION</small></div></div>
         <div className="workspace-picker"><div className="workspace-avatar">V</div><div><span>Workspace</span><small>Task library and evaluations</small></div><ChevronDown size={15} /></div>
         <div className="nav-label">WORKSPACE</div>
         <nav id="main-navigation" className={`nav-list ${mobileMenuOpen ? "mobile-open" : ""}`} aria-label="Main navigation">
@@ -346,7 +346,7 @@ function CreateTask(props: {
         <Field label="Random seed"><input value={props.seed} onChange={(e) => props.setSeed(e.target.value)} inputMode="numeric" pattern="[0-9]*" placeholder="Leave blank for a generated seed" /></Field>
       </div>
       {props.domain === "click" && <p className="field-hint">Chart values are computed from the pinned Click source modules. The evaluated model still sees only the chart and question.</p>}
-      <div className="form-actions"><button className="button button-primary" type="submit" disabled={props.busy}>{props.busy ? <RefreshCw size={15} className="spin" /> : <Sparkles size={15} />}{props.busy ? "Generating and validating…" : "Generate visual task"}</button><span>Local generation only · no image API calls</span></div>
+      <div className="form-actions"><button className="button button-primary" type="submit" disabled={props.busy}>{props.busy ? <RefreshCw size={15} className="spin" /> : <Sparkles size={15} />}{props.busy ? "Generating and validating…" : "Generate visual task"}</button><span>Charts from structured data. No image service required.</span></div>
     </form>
     <aside className="panel form-aside"><PanelTitle kicker="VALIDATION RULES" title="Evidence before export" /><ul className="check-list"><li><Check size={14} />Unique answer calculated from source data</li><li><Check size={14} />Directly labeled values checked for legibility</li><li><Check size={14} />Ties and uninformative images rejected</li><li><Check size={14} />Private answer stored outside model input</li></ul><div className="note-card"><ShieldCheck size={16} /><span>The task image and question are the only evaluation inputs. Reference values stay private until scoring.</span></div></aside>
   </section>;
