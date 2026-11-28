@@ -41,7 +41,12 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/api/tasks/generate `
 
 Export a reviewed task from its detail view or with `POST /api/tasks/<task-id>/export/harbor`. Generated images and answers are deterministic from the seed. Public task inputs contain only the question and chart; answer keys stay in private verifier data.
 
-Four seeded image and Harbor-package examples are in [`submission/sample_tasks`](submission/sample_tasks). They are examples, not model results.
+Four seeded image and Harbor-package examples are in [`submission/sample_tasks`](submission/sample_tasks). They are examples, not model results. Rebuild them from the pinned Click checkout with:
+
+```powershell
+cd backend
+python scripts\generate_handoff_samples.py
+```
 
 ## Checks
 
@@ -53,10 +58,10 @@ cd ..\frontend
 npm run build
 ```
 
-The Harbor 0.25.0 parser validation passes. This Windows host cannot launch the Harbor CLI (Application Control block), and Docker's Linux engine is unavailable, so Harbor Oracle container execution is not yet verified. Confirm the visual-agent/image contract with the organizer before submission; details are in [`docs/organizer-clarifications.md`](docs/organizer-clarifications.md).
+The Harbor 0.25.0 parser validation passes. For an Oracle run, install Harbor 0.25.0, start Docker, then run `harbor run -p submission/sample_tasks/harbor/click-module-size -a oracle` from the project root. Full execution was blocked on the development host by Windows Application Control and an unavailable Docker Linux engine. See [`docs/harbor-compatibility.md`](docs/harbor-compatibility.md) and [`docs/validation.md`](docs/validation.md).
 
 ## Models and credentials
 
 Live model calls are disabled until an approved provider/model and usage cap are configured. The mock preview is clearly labeled and does not create scores or model responses. Configure credentials only in a server-side environment variable or ignored `.env.local`; never paste secrets into chat or put them in frontend code, browser storage, logs, task packages, or commits. `.env.example` has placeholders only. No personal spend is enabled.
 
-This app is intended for localhost: it has no authentication or per-user isolation. See [`submission/handoff/TECHNICAL_OVERVIEW.md`](submission/handoff/TECHNICAL_OVERVIEW.md) for design and limitations.
+This app is intended for localhost: it has no authentication or per-user isolation. The participant guide scopes the named repositories to coding tasks, while the submission resource appears general; this project follows the Click instruction while remaining visual. Confirm track-specific repository and Harbor requirements with the organizer.

@@ -11,6 +11,9 @@ tmp/
 frontend/vite.config.js
 frontend/vite.config.d.ts
 frontend/.tsbuild/
+submission/handoff/
+docs/organizer-clarifications.md
+output/
 backend/data/tasks/*
 backend/data/harbor/*
 !backend/data/tasks/.gitkeep
