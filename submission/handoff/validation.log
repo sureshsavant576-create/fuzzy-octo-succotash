@@ -1,0 +1,36 @@
+Vizu validation transcript (2026-11-29, Asia/Kolkata)
+
+1) Frontend production build
+Command: npm run build (cwd: frontend)
+Result: PASS — TypeScript and Vite production build.
+vite v6.4.6; 1578 modules transformed.
+Generated dist/index.html 0.46 kB, CSS 47.33 kB, JavaScript 196.23 kB.
+
+2) Backend and API tests
+Command: python -m unittest discover -s tests -v (cwd: backend; local dependency environment)
+Result: PASS — 13 tests, 2.750 seconds.
+Coverage includes Click source task generation and baseline rejection, empty state, API generation/review/mock/export, deterministic repeatability, private answer separation, correct/wrong/malformed/missing scoring, unreadable/tied task rejection, Harbor structure, and verifier reward behavior.
+Note: Starlette emitted a non-blocking deprecation warning about httpx with its test client.
+
+3) Harbor package validation
+Harbor version: 0.25.0
+Task schema version: 1.4
+Result: PASS — Harbor TaskConfig parsed all four packages; required files present; agent workspace exposes only chart.png.
+  PASS click-module-size: Harbor schema 1.4, agent workspace only exposes chart.png
+  PASS demand-bar-maximum: Harbor schema 1.4, agent workspace only exposes chart.png
+  PASS inventory-bar-difference: Harbor schema 1.4, agent workspace only exposes chart.png
+  PASS service-line-trend: Harbor schema 1.4, agent workspace only exposes chart.png
+
+4) Sample/reference spot check
+PASS — Click sample (seed 918) shows eight labeled modules and values; `termui` is the unique maximum at 823 non-empty, non-comment Python lines, matching its private reference record. Operations samples retain their deterministic answer records in the manifest.
+
+5) Secret scan
+Scope: source and handoff files; generated dependencies, images/documents, and local temporary environment excluded.
+Result: PASS — no credential-shaped patterns found; root/backend `.env.local` absent. Final scan of staged source and staged file list: PASS before commit; no credential-shaped values or local secret files found.
+
+6) Harbor runtime and remaining checks
+Harbor CLI: BLOCKED — Windows Application Control blocked launching the installed `harbor.exe` process.
+Docker: BLOCKED — Docker Desktop Linux-engine pipe `//./pipe/dockerDesktopLinuxEngine` was not available.
+Harbor Oracle run: NOT VERIFIED — no container build, image mount, or reward-file integration was exercised end to end.
+Interactive browser/accessibility workflow: NOT VERIFIED in this pass. Production build and API/unit workflow checks passed; keyboard, responsive layout, contrast, and interactive browser states still need manual review.
+Live model evaluation: NOT RUN — no approved provider/model or usage cap was configured. No genuine model scores/findings are claimed. Mock mode is not evaluation data.

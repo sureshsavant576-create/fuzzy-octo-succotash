@@ -1,0 +1,118 @@
+{
+  "reference_answer": "termui \u2014 823 non-empty non-comment source lines",
+  "target": {
+    "category": "termui",
+    "value": 823
+  },
+  "source_data": [
+    {
+      "label": "_textwrap",
+      "value": 154,
+      "source_path": "src/click/_textwrap.py",
+      "source_sha256": "0afcec064a6c7b7079f0da741a85f7b004933b82e7b9bd134ea48ef2a0eff924"
+    },
+    {
+      "label": "_winconsole",
+      "value": 223,
+      "source_path": "src/click/_winconsole.py",
+      "source_sha256": "ac08856809854f050a372fe34a50c46e24271733c9dca47896f677c4a6e3586d"
+    },
+    {
+      "label": "parser",
+      "value": 382,
+      "source_path": "src/click/parser.py",
+      "source_sha256": "3dd9f5e4ff56975d00fc532379bddfce0d7569b7384e666cdd099cb39c15c2ad"
+    },
+    {
+      "label": "_termui_impl",
+      "value": 680,
+      "source_path": "src/click/_termui_impl.py",
+      "source_sha256": "537749569ccd8fd7eb05ef5184d983fdf520d99f585bc89c0c7d38de83073311"
+    },
+    {
+      "label": "testing",
+      "value": 644,
+      "source_path": "src/click/testing.py",
+      "source_sha256": "dc1dd98f7f1a428f97cb392c0ebac67faaad91032c459023db9456b181606060"
+    },
+    {
+      "label": "formatting",
+      "value": 258,
+      "source_path": "src/click/formatting.py",
+      "source_sha256": "ca034e08c87c755916086a8e22f5c716c626b495374cdfe26096297e5bb93548"
+    },
+    {
+      "label": "decorators",
+      "value": 467,
+      "source_path": "src/click/decorators.py",
+      "source_sha256": "536583d0802354704b3746f848e735220f1b75770bf14596f3b965bf3e5a76da"
+    },
+    {
+      "label": "termui",
+      "value": 823,
+      "source_path": "src/click/termui.py",
+      "source_sha256": "ea6135c6f6cac99b99ef25c63577c33506f8ec669b7da8bf66b6bb385bd14622"
+    }
+  ],
+  "metric": "non-empty non-comment source lines",
+  "source_repository": "pallets/click",
+  "source_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "evidence": {
+    "kind": "bar_maximum",
+    "mark_indexes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "answer_indexes": [
+      7
+    ],
+    "visible_evidence": [
+      {
+        "label": "_textwrap",
+        "value": 154,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "_winconsole",
+        "value": 223,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "parser",
+        "value": 382,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "_termui_impl",
+        "value": 680,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "testing",
+        "value": 644,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "formatting",
+        "value": 258,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "decorators",
+        "value": 467,
+        "unit": "non-empty non-comment source lines"
+      },
+      {
+        "label": "termui",
+        "value": 823,
+        "unit": "non-empty non-comment source lines"
+      }
+    ]
+  }
+}

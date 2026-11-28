@@ -1,0 +1,34 @@
+{
+  "task_id": "97388e0d0c9dbb3b751cd680",
+  "image_sha256": "c3e76e2f89dc2b9ad1dcf9304d7c07bcbdf89d4261ccf6f2222be95cb753eff8",
+  "generation_settings": {
+    "generator_version": "charts-1.0.0",
+    "python_version": "3.12.14",
+    "renderer_version": "3.11.2",
+    "chart_type": "bar",
+    "domain": "inventory",
+    "question_type": "difference",
+    "difficulty": "medium",
+    "item_count": 6,
+    "seed": 712,
+    "source_repository": null,
+    "source_commit": null,
+    "render_settings": {
+      "profile": "white-background-labelled-v1",
+      "figure_size_inches": [
+        9,
+        5.3
+      ],
+      "dpi": 160,
+      "value_labels": true,
+      "color": "#0e9f83"
+    }
+  },
+  "validation": {
+    "valid": true,
+    "image_width": 1378,
+    "image_height": 786,
+    "visible_values": true,
+    "unique_answer": true
+  }
+}

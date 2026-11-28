@@ -1,0 +1,6 @@
+repository=https://github.com/pallets/click.git
+release_tag=8.5.1
+commit=cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
+commit_date=2026-11-05
+source_path=src/click/**/*.py
+metric=non-empty, non-comment Python source lines per module

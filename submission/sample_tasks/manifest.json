@@ -1,0 +1,170 @@
+[
+  {
+    "slug": "demand-bar-maximum",
+    "task_id": "3d6ef1f5293eb11d467e7afc",
+    "chart_type": "bar",
+    "category": "demand",
+    "question_type": "highest",
+    "difficulty": "easy",
+    "seed": 418,
+    "question": "Which category has the highest orders, and what is its value?",
+    "reference_answer": "South \u2014 230 orders",
+    "image_sha256": "2261257864f80a6f60dc247f5fbf2c5a8aedbb49e7b1829b3dafdbb8be010971",
+    "validation": {
+      "valid": true,
+      "image_width": 1378,
+      "image_height": 786,
+      "visible_values": true,
+      "unique_answer": true
+    },
+    "generation_settings": {
+      "generator_version": "charts-1.0.0",
+      "python_version": "3.12.14",
+      "renderer_version": "3.11.2",
+      "chart_type": "bar",
+      "domain": "demand",
+      "question_type": "highest",
+      "difficulty": "easy",
+      "item_count": 5,
+      "seed": 418,
+      "source_repository": null,
+      "source_commit": null,
+      "render_settings": {
+        "profile": "white-background-labelled-v1",
+        "figure_size_inches": [
+          9,
+          5.3
+        ],
+        "dpi": 160,
+        "value_labels": true,
+        "color": "#2474e5"
+      }
+    }
+  },
+  {
+    "slug": "inventory-bar-difference",
+    "task_id": "97388e0d0c9dbb3b751cd680",
+    "chart_type": "bar",
+    "category": "inventory",
+    "question_type": "difference",
+    "difficulty": "medium",
+    "seed": 712,
+    "question": "How many more units does Display have than Lighting?",
+    "reference_answer": "43 units",
+    "image_sha256": "c3e76e2f89dc2b9ad1dcf9304d7c07bcbdf89d4261ccf6f2222be95cb753eff8",
+    "validation": {
+      "valid": true,
+      "image_width": 1378,
+      "image_height": 786,
+      "visible_values": true,
+      "unique_answer": true
+    },
+    "generation_settings": {
+      "generator_version": "charts-1.0.0",
+      "python_version": "3.12.14",
+      "renderer_version": "3.11.2",
+      "chart_type": "bar",
+      "domain": "inventory",
+      "question_type": "difference",
+      "difficulty": "medium",
+      "item_count": 6,
+      "seed": 712,
+      "source_repository": null,
+      "source_commit": null,
+      "render_settings": {
+        "profile": "white-background-labelled-v1",
+        "figure_size_inches": [
+          9,
+          5.3
+        ],
+        "dpi": 160,
+        "value_labels": true,
+        "color": "#0e9f83"
+      }
+    }
+  },
+  {
+    "slug": "service-line-trend",
+    "task_id": "f61a42e069cc8768d9d29509",
+    "chart_type": "line",
+    "category": "service",
+    "question_type": "trend",
+    "difficulty": "medium",
+    "seed": 33,
+    "question": "From Mon to Sun, did tickets increase or decrease, and by how much?",
+    "reference_answer": "increased by 20 tickets",
+    "image_sha256": "0ef2a6b5124b5ad926c7cddba5ef7bb0d1c4565f115e1e3c0b5b1efba9b35109",
+    "validation": {
+      "valid": true,
+      "image_width": 1378,
+      "image_height": 786,
+      "visible_values": true,
+      "unique_answer": true
+    },
+    "generation_settings": {
+      "generator_version": "charts-1.0.0",
+      "python_version": "3.12.14",
+      "renderer_version": "3.11.2",
+      "chart_type": "line",
+      "domain": "service",
+      "question_type": "trend",
+      "difficulty": "medium",
+      "item_count": 7,
+      "seed": 33,
+      "source_repository": null,
+      "source_commit": null,
+      "render_settings": {
+        "profile": "white-background-labelled-v1",
+        "figure_size_inches": [
+          9,
+          5.3
+        ],
+        "dpi": 160,
+        "value_labels": true,
+        "color": "#ee8b35"
+      }
+    }
+  },
+  {
+    "slug": "click-module-size",
+    "task_id": "0ce8102d9c78eb33d8bf2a03",
+    "chart_type": "bar",
+    "category": "click",
+    "question_type": "highest",
+    "difficulty": "medium",
+    "seed": 918,
+    "question": "Which module has the most non-empty non-comment source lines, and how many?",
+    "reference_answer": "termui \u2014 823 non-empty non-comment source lines",
+    "image_sha256": "d3eb9190e2959b64dcda08787078cf428dbf81d6afa2fe0d3a40b1e99b07b140",
+    "validation": {
+      "valid": true,
+      "image_width": 1378,
+      "image_height": 786,
+      "visible_values": true,
+      "unique_answer": true
+    },
+    "generation_settings": {
+      "generator_version": "charts-1.0.0",
+      "python_version": "3.12.14",
+      "renderer_version": "3.11.2",
+      "chart_type": "bar",
+      "domain": "click",
+      "question_type": "highest",
+      "difficulty": "medium",
+      "item_count": 8,
+      "seed": 918,
+      "source_repository": "pallets/click",
+      "source_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+      "render_settings": {
+        "profile": "white-background-labelled-v1",
+        "figure_size_inches": [
+          9,
+          5.3
+        ],
+        "dpi": 160,
+        "value_labels": true,
+        "color": "#52a8ff"
+      }
+    }
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "question_type": "highest",
+  "target": {
+    "category": "South",
+    "value": 230
+  },
+  "reference_answer": "South \u2014 230 orders",
+  "source_data": [
+    {
+      "label": "Coastal",
+      "value": 100
+    },
+    {
+      "label": "East",
+      "value": 204
+    },
+    {
+      "label": "North",
+      "value": 160
+    },
+    {
+      "label": "Uptown",
+      "value": 89
+    },
+    {
+      "label": "South",
+      "value": 230
+    }
+  ],
+  "source_repository": null,
+  "source_commit": null
+}

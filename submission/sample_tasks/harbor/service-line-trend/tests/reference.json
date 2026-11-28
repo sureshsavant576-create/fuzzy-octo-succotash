@@ -1,0 +1,40 @@
+{
+  "question_type": "trend",
+  "target": {
+    "direction": "increased",
+    "amount": 20
+  },
+  "reference_answer": "increased by 20 tickets",
+  "source_data": [
+    {
+      "label": "Mon",
+      "value": 86
+    },
+    {
+      "label": "Tue",
+      "value": 82
+    },
+    {
+      "label": "Wed",
+      "value": 86
+    },
+    {
+      "label": "Thu",
+      "value": 96
+    },
+    {
+      "label": "Fri",
+      "value": 90
+    },
+    {
+      "label": "Sat",
+      "value": 96
+    },
+    {
+      "label": "Sun",
+      "value": 106
+    }
+  ],
+  "source_repository": null,
+  "source_commit": null
+}

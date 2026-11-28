@@ -1,0 +1,35 @@
+{
+  "question_type": "difference",
+  "target": {
+    "value": 43
+  },
+  "reference_answer": "43 units",
+  "source_data": [
+    {
+      "label": "Network",
+      "value": 122
+    },
+    {
+      "label": "Tools",
+      "value": 147
+    },
+    {
+      "label": "Lighting",
+      "value": 109
+    },
+    {
+      "label": "Power",
+      "value": 138
+    },
+    {
+      "label": "Assembly",
+      "value": 132
+    },
+    {
+      "label": "Display",
+      "value": 152
+    }
+  ],
+  "source_repository": null,
+  "source_commit": null
+}

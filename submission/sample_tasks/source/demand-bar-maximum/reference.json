@@ -1,0 +1,72 @@
+{
+  "reference_answer": "South \u2014 230 orders",
+  "target": {
+    "category": "South",
+    "value": 230
+  },
+  "source_data": [
+    {
+      "label": "Coastal",
+      "value": 100
+    },
+    {
+      "label": "East",
+      "value": 204
+    },
+    {
+      "label": "North",
+      "value": 160
+    },
+    {
+      "label": "Uptown",
+      "value": 89
+    },
+    {
+      "label": "South",
+      "value": 230
+    }
+  ],
+  "metric": "orders",
+  "source_repository": null,
+  "source_commit": null,
+  "evidence": {
+    "kind": "bar_maximum",
+    "mark_indexes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "answer_indexes": [
+      4
+    ],
+    "visible_evidence": [
+      {
+        "label": "Coastal",
+        "value": 100,
+        "unit": "orders"
+      },
+      {
+        "label": "East",
+        "value": 204,
+        "unit": "orders"
+      },
+      {
+        "label": "North",
+        "value": 160,
+        "unit": "orders"
+      },
+      {
+        "label": "Uptown",
+        "value": 89,
+        "unit": "orders"
+      },
+      {
+        "label": "South",
+        "value": 230,
+        "unit": "orders"
+      }
+    ]
+  }
+}

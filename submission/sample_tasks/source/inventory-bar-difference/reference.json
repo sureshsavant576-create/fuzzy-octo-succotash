@@ -1,0 +1,78 @@
+{
+  "reference_answer": "43 units",
+  "target": {
+    "value": 43
+  },
+  "source_data": [
+    {
+      "label": "Network",
+      "value": 122
+    },
+    {
+      "label": "Tools",
+      "value": 147
+    },
+    {
+      "label": "Lighting",
+      "value": 109
+    },
+    {
+      "label": "Power",
+      "value": 138
+    },
+    {
+      "label": "Assembly",
+      "value": 132
+    },
+    {
+      "label": "Display",
+      "value": 152
+    }
+  ],
+  "metric": "units",
+  "source_repository": null,
+  "source_commit": null,
+  "evidence": {
+    "kind": "bar_difference",
+    "mark_indexes": [
+      5,
+      2
+    ],
+    "answer_indexes": [
+      5,
+      2
+    ],
+    "visible_evidence": [
+      {
+        "label": "Network",
+        "value": 122,
+        "unit": "units"
+      },
+      {
+        "label": "Tools",
+        "value": 147,
+        "unit": "units"
+      },
+      {
+        "label": "Lighting",
+        "value": 109,
+        "unit": "units"
+      },
+      {
+        "label": "Power",
+        "value": 138,
+        "unit": "units"
+      },
+      {
+        "label": "Assembly",
+        "value": 132,
+        "unit": "units"
+      },
+      {
+        "label": "Display",
+        "value": 152,
+        "unit": "units"
+      }
+    ]
+  }
+}

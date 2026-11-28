@@ -1,0 +1,88 @@
+{
+  "reference_answer": "increased by 20 tickets",
+  "target": {
+    "direction": "increased",
+    "amount": 20
+  },
+  "source_data": [
+    {
+      "label": "Mon",
+      "value": 86
+    },
+    {
+      "label": "Tue",
+      "value": 82
+    },
+    {
+      "label": "Wed",
+      "value": 86
+    },
+    {
+      "label": "Thu",
+      "value": 96
+    },
+    {
+      "label": "Fri",
+      "value": 90
+    },
+    {
+      "label": "Sat",
+      "value": 96
+    },
+    {
+      "label": "Sun",
+      "value": 106
+    }
+  ],
+  "metric": "tickets",
+  "source_repository": null,
+  "source_commit": null,
+  "evidence": {
+    "kind": "line_endpoint_change",
+    "mark_indexes": [
+      0,
+      6
+    ],
+    "answer_indexes": [
+      0,
+      6
+    ],
+    "visible_evidence": [
+      {
+        "label": "Mon",
+        "value": 86,
+        "unit": "tickets"
+      },
+      {
+        "label": "Tue",
+        "value": 82,
+        "unit": "tickets"
+      },
+      {
+        "label": "Wed",
+        "value": 86,
+        "unit": "tickets"
+      },
+      {
+        "label": "Thu",
+        "value": 96,
+        "unit": "tickets"
+      },
+      {
+        "label": "Fri",
+        "value": 90,
+        "unit": "tickets"
+      },
+      {
+        "label": "Sat",
+        "value": 96,
+        "unit": "tickets"
+      },
+      {
+        "label": "Sun",
+        "value": 106,
+        "unit": "tickets"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+dist/
+tmp/
+*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+frontend/.tsbuild/
+backend/data/tasks/*
+backend/data/harbor/*
+!backend/data/tasks/.gitkeep
+!backend/data/harbor/.gitkeep
