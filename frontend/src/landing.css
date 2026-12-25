@@ -48,3 +48,23 @@ body{background:var(--paper);color:var(--ink);font-family:var(--sans)}
 .demo-task-card> b{margin-top:8px;color:var(--ink);font:500 17px var(--serif)}
 .demo-sample-tag{margin:26px 0 20px;padding:7px 9px;border:1px solid var(--line);color:#73746e;font:7px var(--mono);letter-spacing:.12em}
 @media(max-width:650px){.demo-section{padding-bottom:54px}.demo-product-card{grid-template-columns:1fr}.demo-chart-card{padding:12px;border-right:0;border-bottom:1px solid var(--line)}.demo-chart-card .preview-image-wrap{height:220px}.demo-chart-footer{font-size:7px;letter-spacing:.08em}.demo-task-card{padding:22px 18px}.demo-task-card h3{font-size:32px}}
+
+/* --- UI polish fixes (contrast, focus, tabs, mobile) --- */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:100;padding:10px 14px;background:var(--forest);color:#fff;font:12px var(--mono);text-decoration:none;transition:top .15s ease}
+.skip-link:focus{top:12px;color:#fff}
+.hero-content h1 em,.workflow-heading h2 em,.case-main h3 em,.access-copy h2 em{color:#6f6f68}
+.editorial-site :focus-visible{outline:2px solid var(--forest);outline-offset:3px}
+.demo-task-label,.demo-chart-footer,.section-overline,.hero-footnote{color:#5c5d57;font-size:9.5px}
+.use-tabs{flex-wrap:wrap}
+.use-tabs button{min-height:44px}
+.editorial-nav a,.text-link{min-height:40px}
+@media(max-width:900px){
+  .editorial-nav{overflow-y:auto}
+  .editorial-mobile-workspace{font-size:11px;min-height:52px}
+}
+@media(max-width:650px){
+  .hero-side-note{display:none}
+  .section-overline,.hero-footnote{font-size:8.5px}
+  .use-tabs{display:grid;grid-template-columns:1fr 1fr}
+  .demo-task-card{padding:24px 18px}
+}

@@ -12,6 +12,7 @@ type LandingPageProps = {
 };
 
 const useCases = [
+  { id: "click", title: "Click", metric: "Repository", copy: "Chart values computed from the pinned Click source modules.", benefits: ["Real source data", "Unique maximum", "Reproducible seed"] },
   { id: "demand", title: "Demand", metric: "Orders", copy: "Compare demand across regions and time periods.", benefits: ["Peak values", "Period changes", "Trend reading"] },
   { id: "inventory", title: "Inventory", metric: "Stock", copy: "Read stock levels and identify gaps in a dashboard.", benefits: ["Highest levels", "Stock gaps", "Clear evidence"] },
   { id: "service", title: "Service", metric: "Tickets", copy: "Read service trends and measure change over time.", benefits: ["Ticket volume", "Net change", "Trend reading"] },
@@ -20,8 +21,15 @@ const useCases = [
 export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings }: LandingPageProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeUseCase, setActiveUseCase] = useState("demand");
+  const [activeUseCase, setActiveUseCase] = useState("click");
   const currentUseCase = useCases.find((item) => item.id === activeUseCase) ?? useCases[0];
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -37,12 +45,13 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
 
   return (
     <div className="editorial-site">
+      <a className="skip-link" href="#top">Skip to content</a>
       <div className="editorial-guides" aria-hidden="true"><span /><span /><span /></div>
       <header className={`editorial-header ${scrolled ? "is-scrolled" : ""}`}>
         <a className="editorial-brand" href="#top" aria-label="Vizu home" onClick={(event) => { event.preventDefault(); goTo("top"); }}>
           <span className="vizu-logo-icon"><Layers3 size={16} strokeWidth={2} /></span><span>VIZU</span>
         </a>
-        <nav className={`editorial-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
+        <nav id="editorial-nav" className={`editorial-nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
           <a href="#product" onClick={(event) => { event.preventDefault(); goTo("product"); }}>PRODUCT</a>
           <a href="#demo" onClick={(event) => { event.preventDefault(); goTo("demo"); }}>DEMO</a>
           <a href="#use-cases" onClick={(event) => { event.preventDefault(); goTo("use-cases"); }}>USE CASES</a>
@@ -50,11 +59,11 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
         </nav>
         <div className="header-actions">
           <button className="editorial-cta header-cta" onClick={onOpenWorkspace}>OPEN VIZU <ArrowUpRight size={14} /></button>
-          <button className="editorial-menu-button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
+          <button className="editorial-menu-button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="editorial-nav" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X size={18} /> : <Menu size={18} />}</button>
         </div>
       </header>
 
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         <section className="editorial-hero" aria-labelledby="hero-title">
           <div className="hero-content">
             <div className="hero-badge"><span className="pulse-dot" /> VISUAL TASKS · VERIFIED ANSWERS</div>
@@ -96,12 +105,18 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
         </section>
 
         <section className="use-case-section editorial-section" id="use-cases">
-          <div className="section-overline"><span>WHERE IT FITS</span><span>03 — 03</span></div>
+          <div className="section-overline"><span>WHERE IT FITS</span><span>04 — 04</span></div>
           <div className="workflow-heading use-case-heading"><h2>Made for<br /><em>real work.</em></h2><p>Explore questions for everyday operations charts.</p></div>
           <div className="use-tabs" role="tablist" aria-label="Operations chart use cases">
-            {useCases.map((item) => <button key={item.id} className={activeUseCase === item.id ? "active" : ""} role="tab" aria-selected={activeUseCase === item.id} onClick={() => setActiveUseCase(item.id)}>{item.title.toUpperCase()}</button>)}
+            {useCases.map((item, index) => <button key={item.id} id={`use-tab-${item.id}`} className={activeUseCase === item.id ? "active" : ""} role="tab" aria-selected={activeUseCase === item.id} aria-controls="use-case-panel" tabIndex={activeUseCase === item.id ? 0 : -1} onClick={() => setActiveUseCase(item.id)} onKeyDown={(event) => {
+              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+              event.preventDefault();
+              const next = useCases[(index + (event.key === "ArrowRight" ? 1 : useCases.length - 1)) % useCases.length];
+              setActiveUseCase(next.id);
+              document.getElementById(`use-tab-${next.id}`)?.focus();
+            }}>{item.title.toUpperCase()}</button>)}
           </div>
-          <div className="use-case-card" role="tabpanel" aria-label={`${currentUseCase.title} chart tasks`}>
+          <div className="use-case-card" id="use-case-panel" role="tabpanel" aria-labelledby={`use-tab-${currentUseCase.id}`}>
             <div className="ghost-icon" aria-hidden="true">{currentUseCase.title.slice(0, 1)}</div>
             <div className="case-topline"><span>{currentUseCase.title.toUpperCase()} / OPERATIONS</span><span>USE CASE</span></div>
             <div className="case-main"><div><div className="case-kicker">{currentUseCase.metric}</div><h3>{currentUseCase.title}<br /><em>at a glance.</em></h3><p>{currentUseCase.copy}</p></div><button className="case-action" onClick={onOpenWorkspace}>CREATE TASK <ArrowUpRight size={15} /></button></div>
@@ -110,8 +125,8 @@ export default function LandingPage({ apiStatus, onOpenWorkspace, onOpenSettings
         </section>
 
         <section className="access-section editorial-section" id="access">
-          <div className="access-copy"><span className="section-overline-label">MODEL ACCESS</span><h2>Bring your<br /><em>models.</em></h2><p>Connect a provider in Settings. Review usage before each evaluation.</p><button className="editorial-cta" onClick={onOpenSettings}>MODEL SETTINGS <ArrowRight size={15} /></button></div>
-          <div className="access-panel"><div className="access-panel-top"><span><LockKeyhole size={15} /> EVALUATION CONTROLS</span><span className="access-chip"><i /> SETUP REQUIRED</span></div><div className="access-rule" /><div className="access-row"><span>MODEL CALLS</span><b>APPROVAL REQUIRED</b></div><div className="access-row"><span>REFERENCE ANSWERS</span><b>KEPT PRIVATE</b></div><div className="access-row"><span>USAGE LIMITS</span><b>SET PER RUN</b></div><p>Model access stays off until a provider is configured.</p></div>
+          <div className="access-copy"><span className="section-overline-label">MODEL ACCESS</span><h2>Bring your<br /><em>models.</em></h2><p>Providers are configured on the server, not in this UI. Settings shows what is available, and you review usage before each evaluation.</p><button className="editorial-cta" onClick={onOpenSettings}>VIEW MODEL STATUS <ArrowRight size={15} /></button></div>
+          <div className="access-panel"><div className="access-panel-top"><span><LockKeyhole size={15} /> EVALUATION CONTROLS</span><span className="access-chip"><i /> SETUP REQUIRED</span></div><div className="access-rule" /><div className="access-row"><span>MODEL CALLS</span><b>APPROVAL REQUIRED</b></div><div className="access-row"><span>REFERENCE ANSWERS</span><b>NOT SENT TO MODELS</b></div><div className="access-row"><span>USAGE LIMITS</span><b>SET PER RUN</b></div><p>Model access stays off until a provider is configured in the server environment.</p></div>
         </section>
       </main>
 

@@ -10,49 +10,49 @@
       "label": "_textwrap",
       "value": 154,
       "source_path": "src/click/_textwrap.py",
-      "source_sha256": "0afcec064a6c7b7079f0da741a85f7b004933b82e7b9bd134ea48ef2a0eff924"
+      "source_sha256": "ed9d0ded59a7fbae933524d4c29e8e5c96dc5174666044fd87d736b9c0fca104"
     },
     {
       "label": "_winconsole",
       "value": 223,
       "source_path": "src/click/_winconsole.py",
-      "source_sha256": "ac08856809854f050a372fe34a50c46e24271733c9dca47896f677c4a6e3586d"
+      "source_sha256": "a6f0d49ef0be806a9730bd64a2e5b373a95d49de91fd7728595ff31d773f2db7"
     },
     {
       "label": "parser",
       "value": 382,
       "source_path": "src/click/parser.py",
-      "source_sha256": "3dd9f5e4ff56975d00fc532379bddfce0d7569b7384e666cdd099cb39c15c2ad"
+      "source_sha256": "a09f9f53fde6bf1ba022e36d1da0804d9e7a9601261d18208c9892a84818ae30"
     },
     {
       "label": "_termui_impl",
       "value": 680,
       "source_path": "src/click/_termui_impl.py",
-      "source_sha256": "537749569ccd8fd7eb05ef5184d983fdf520d99f585bc89c0c7d38de83073311"
+      "source_sha256": "51b485ef15b4858817817296ea16a85a8fead9ab097fe4fda7778897b8cc82f9"
     },
     {
       "label": "testing",
       "value": 644,
       "source_path": "src/click/testing.py",
-      "source_sha256": "dc1dd98f7f1a428f97cb392c0ebac67faaad91032c459023db9456b181606060"
+      "source_sha256": "2ee6face37e5b0b7356382233d630a4645b53c62e54d36b54c6d1a49e7b5b5b3"
     },
     {
       "label": "formatting",
       "value": 258,
       "source_path": "src/click/formatting.py",
-      "source_sha256": "ca034e08c87c755916086a8e22f5c716c626b495374cdfe26096297e5bb93548"
+      "source_sha256": "f125b628692f8dfcfd43535b7a88cc1ee64137471f9d0243b389aa0cfea85e6b"
     },
     {
       "label": "decorators",
       "value": 467,
       "source_path": "src/click/decorators.py",
-      "source_sha256": "536583d0802354704b3746f848e735220f1b75770bf14596f3b965bf3e5a76da"
+      "source_sha256": "b8d08ddd7930a3df66003864bb2826e6dd11f14fe46411618d5e566f81d6efc1"
     },
     {
       "label": "termui",
       "value": 823,
       "source_path": "src/click/termui.py",
-      "source_sha256": "ea6135c6f6cac99b99ef25c63577c33506f8ec669b7da8bf66b6bb385bd14622"
+      "source_sha256": "16f6546b36d647d191788fc912e32d93e8b64289517f004e6d9604f4896ad1ca"
     }
   ],
   "source_repository": "pallets/click",

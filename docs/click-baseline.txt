@@ -4,3 +4,17 @@ commit=cf19179e8e2fd54c601378cec9e0d21bb12b6fb1
 commit_date=2026-11-05
 source_path=src/click/**/*.py
 metric=non-empty, non-comment Python source lines per module
+
+# Notes (how backend/app/click_source.py uses this record):
+# - The vendor/click git submodule is pinned to the commit above. Before
+#   generating a Click task, the backend runs `git -C vendor/click rev-parse
+#   HEAD` and refuses to generate if it differs from `commit`.
+# - The backend does NOT verify that release_tag points at this commit, and
+#   does NOT check for a dirty working tree: uncommitted edits inside
+#   vendor/click change the metrics while HEAD still matches. Keep the
+#   submodule checkout clean for reproducible numbers.
+# - Metric details: every *.py file under src/click/ except __init__.py;
+#   a line counts if it is non-empty after stripping and does not start with
+#   '#' after leading whitespace. Docstrings and other string literals count
+#   as lines. The chart label is the path relative to src/click/ without the
+#   .py suffix (for example "termui" or "_textwrap").

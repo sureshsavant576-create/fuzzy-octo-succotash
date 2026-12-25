@@ -6,6 +6,8 @@ import platform
 import random
 import re
 import shutil
+import tempfile
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -13,7 +15,8 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
 from PIL import Image, ImageStat
 
 from .click_source import click_module_metrics, select_click_metrics
@@ -54,6 +57,34 @@ DOMAINS: dict[str, dict[str, Any]] = {
 }
 
 PERIODS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Next Mon"]
+
+# Generation/export swap whole directories; serialize them so concurrent
+# requests cannot interleave staging, swap and cleanup.
+_generate_lock = threading.RLock()
+_export_lock = threading.RLock()
+_TASK_ID_RE = re.compile(r"[0-9a-f]{24}")
+
+
+def _replace_dir(staging: Path, destination: Path) -> None:
+    """Swap a fully built staging directory into place.
+
+    The previous directory survives until the new one is ready, and stale
+    files from an earlier build (e.g. a leaked answer file in an export's
+    agent workspace) cannot survive a rebuild.
+    """
+    backup: Path | None = None
+    if destination.exists():
+        backup = Path(tempfile.mkdtemp(dir=destination.parent, prefix=".replaced-"))
+        backup.rmdir()
+        destination.replace(backup)
+    try:
+        staging.replace(destination)
+    except Exception:
+        if backup is not None and backup.exists() and not destination.exists():
+            backup.replace(destination)
+        raise
+    if backup is not None:
+        shutil.rmtree(backup, ignore_errors=True)
 
 
 class TaskValidationError(ValueError):
@@ -158,7 +189,17 @@ def _make_values(rng: random.Random, request: GenerateRequest) -> list[int]:
 
 
 def _plot(path: Path, request: GenerateRequest, labels: list[str], values: list[int], domain: dict[str, Any], title: str) -> None:
-    fig, ax = plt.subplots(figsize=(9, 5.3), dpi=160)
+    # A bare Figure (not pyplot) keeps concurrent generations in FastAPI's
+    # threadpool from sharing global figure state; rc_context pins the font
+    # so a stray matplotlibrc cannot change the rendered chart for a seed.
+    with matplotlib.rc_context({"font.family": "DejaVu Sans", "axes.unicode_minus": False}):
+        _plot_inner(path, request, labels, values, domain, title)
+
+
+def _plot_inner(path: Path, request: GenerateRequest, labels: list[str], values: list[int], domain: dict[str, Any], title: str) -> None:
+    fig = Figure(figsize=(9, 5.3), dpi=160)
+    FigureCanvasAgg(fig)
+    ax = fig.subplots()
     fig.patch.set_facecolor("#ffffff")
     ax.set_facecolor("#ffffff")
     color = domain["color"]
@@ -181,7 +222,6 @@ def _plot(path: Path, request: GenerateRequest, labels: list[str], values: list[
     ax.margins(y=0.24)
     fig.tight_layout(pad=2.1)
     fig.savefig(path, bbox_inches="tight", facecolor=fig.get_facecolor())
-    plt.close(fig)
 
 
 def _validate_generated_task(
@@ -195,7 +235,7 @@ def _validate_generated_task(
         raise TaskValidationError("Generated chart data must contain 3–8 aligned labels and values.")
     if len(set(labels)) != len(labels):
         raise TaskValidationError("Generated chart contains duplicate category or period labels.")
-    if any(not isinstance(value, int) or value <= 0 for value in values):
+    if any(type(value) is not int or value <= 0 for value in values):
         raise TaskValidationError("Generated chart values must be positive whole numbers.")
     if question_type == "highest" and values.count(max(values)) != 1:
         raise TaskValidationError("The maximum value is tied; refusing to save an ambiguous task.")
@@ -284,15 +324,32 @@ def generate_task(request: GenerateRequest) -> dict[str, Any]:
         title = f"{domain['title']} by day"
     question, answer, target, evidence = _make_question(question_type, labels, values, domain)
     output_dir = TASKS_DIR / task_id
-    output_dir.mkdir(parents=True, exist_ok=True)
-    image_path = output_dir / "chart.png"
+    # Build in a staging directory and swap into place only after the chart
+    # validates: a failed regeneration must not destroy the existing task,
+    # and readers must never see a half-written task.json/reference.json pair.
+    with _generate_lock:
+        return _build_task(request, domain, question_type, seed, settings, task_id, labels, values,
+                           selected_rows, click_rows, click_commit, title, question, answer, target, evidence, output_dir)
+
+
+def _build_task(request, domain, question_type, seed, settings, task_id, labels, values,
+                selected_rows, click_rows, click_commit, title, question, answer, target, evidence, output_dir):
+    TASKS_DIR.mkdir(parents=True, exist_ok=True)
+    # Same seed + settings must reproduce the identical record, including
+    # created_at, so preserve the original timestamp on regeneration.
+    created_at = datetime.now(timezone.utc).isoformat()
+    existing = _load_task_dir(output_dir) if output_dir.is_dir() else None
+    if existing is not None and isinstance(existing.get("created_at"), str):
+        created_at = existing["created_at"]
+    staging = Path(tempfile.mkdtemp(dir=TASKS_DIR, prefix=".staging-"))
+    image_path = staging / "chart.png"
     try:
         _plot(image_path, request, labels, values, domain, title)
         validation = _validate_generated_task(image_path, labels, values, question_type, target)
         image_hash = hashlib.sha256(image_path.read_bytes()).hexdigest()
         public_record = {
             "id": task_id,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": created_at,
             "family": "repository-derived-visual-chart" if click_rows is not None else "synthetic-operations-chart",
             "family_version": "1.0.0",
             "category": request.domain,
@@ -322,21 +379,69 @@ def generate_task(request: GenerateRequest) -> dict[str, Any]:
                 ],
             },
         }
-        (output_dir / "task.json").write_text(json.dumps(public_record, indent=2), encoding="utf-8")
-        (output_dir / "reference.json").write_text(json.dumps(private_record, indent=2), encoding="utf-8")
-        return {**public_record, **private_record, "_task_dir": str(output_dir), "_image_file": str(image_path)}
+        (staging / "task.json").write_text(json.dumps(public_record, indent=2), encoding="utf-8")
+        (staging / "reference.json").write_text(json.dumps(private_record, indent=2), encoding="utf-8")
+        _replace_dir(staging, output_dir)
+        return {**public_record, **private_record, "_task_dir": str(output_dir),
+                "_image_file": str(output_dir / "chart.png")}
     except Exception:
-        shutil.rmtree(output_dir, ignore_errors=True)
+        shutil.rmtree(staging, ignore_errors=True)
         raise
 
 
 def _load_task_dir(task_dir: Path) -> dict[str, Any] | None:
+    """Load a stored task, rejecting anything tampered or corrupt.
+
+    On-disk records are not trusted: a rewritten task.json must not be able
+    to point the image endpoint at an arbitrary file (image_file traversal),
+    claim another task's id, or crash listings with missing fields.
+    """
+    if not _TASK_ID_RE.fullmatch(task_dir.name):
+        return None
     try:
         public_record = json.loads((task_dir / "task.json").read_text(encoding="utf-8"))
         private_record = json.loads((task_dir / "reference.json").read_text(encoding="utf-8"))
-        return {**public_record, **private_record, "_task_dir": str(task_dir), "_image_file": str(task_dir / public_record["image_file"])}
-    except (json.JSONDecodeError, OSError, KeyError):
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError):
         return None
+    if not isinstance(public_record, dict) or not isinstance(private_record, dict):
+        return None
+    if public_record.get("id") != task_dir.name or public_record.get("image_file") != "chart.png":
+        return None
+    if public_record.get("category") not in DOMAINS:
+        return None
+    if public_record.get("chart_type") not in {"bar", "line"}:
+        return None
+    if public_record.get("question_type") not in {"highest", "difference", "trend"}:
+        return None
+    if public_record.get("difficulty") not in {"easy", "medium"}:
+        return None
+    for field in ("created_at", "question", "image_sha256"):
+        if not isinstance(public_record.get(field), str) or not public_record[field]:
+            return None
+    if type(public_record.get("seed")) is not int:
+        return None
+    if not isinstance(private_record.get("reference_answer"), str):
+        return None
+    if not isinstance(private_record.get("target"), dict):
+        return None
+    if not isinstance(private_record.get("source_data"), list):
+        return None
+    if not (task_dir / "chart.png").is_file():
+        return None
+    # Private fields must never override public identity fields.
+    merged = {**private_record, **public_record}
+    merged.update({
+        "reference_answer": private_record["reference_answer"],
+        "target": private_record["target"],
+        "source_data": private_record["source_data"],
+        "metric": private_record.get("metric"),
+        "evidence": private_record.get("evidence"),
+        "source_repository": private_record.get("source_repository"),
+        "source_commit": private_record.get("source_commit"),
+        "_task_dir": str(task_dir),
+        "_image_file": str(task_dir / "chart.png"),
+    })
+    return merged
 
 
 def list_tasks() -> list[dict[str, Any]]:
@@ -346,13 +451,22 @@ def list_tasks() -> list[dict[str, Any]]:
 
 
 def get_task(task_id: str) -> dict[str, Any] | None:
-    if not re.fullmatch(r"[0-9a-f]{24}", task_id):
+    if not isinstance(task_id, str) or not _TASK_ID_RE.fullmatch(task_id):
         return None
     return _load_task_dir(TASKS_DIR / task_id)
 
 
+_PUBLIC_TASK_FIELDS = (
+    "id", "created_at", "family", "family_version", "category", "chart_type",
+    "difficulty", "question_type", "seed", "generation_settings", "question",
+    "answer_schema", "image_file", "image_sha256", "validation",
+)
+
+
 def public_task(record: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in record.items() if key not in {"reference_answer", "target", "source_data", "metric", "evidence", "_task_dir", "_image_file"}}
+    """Allowlisted public view: private answer fields can never leak by
+    being added to the private record later."""
+    return {key: record[key] for key in _PUBLIC_TASK_FIELDS if key in record}
 
 
 def _parse_structured_answer(answer: str) -> dict[str, Any] | None:
@@ -374,7 +488,7 @@ def score_answer(record: dict[str, Any], answer: str) -> dict[str, Any]:
             response_status = "malformed"
             correct = False
         elif record["question_type"] == "highest":
-            schema_valid = set(parsed) == {"category", "value"} and isinstance(parsed.get("category"), str) and type(parsed.get("value")) is int
+            schema_valid = set(parsed) == {"category", "value"} and isinstance(parsed.get("category"), str) and bool(parsed["category"].strip()) and type(parsed.get("value")) is int
             if not schema_valid:
                 response_status = "malformed"
                 correct = False
@@ -390,7 +504,7 @@ def score_answer(record: dict[str, Any], answer: str) -> dict[str, Any]:
                 correct = parsed["value"] == expected["value"]
                 response_status = "correct" if correct else "incorrect"
         else:
-            schema_valid = set(parsed) == {"direction", "amount"} and isinstance(parsed.get("direction"), str) and type(parsed.get("amount")) is int
+            schema_valid = set(parsed) == {"direction", "amount"} and isinstance(parsed.get("direction"), str) and parsed["direction"].strip().casefold() in {"increased", "decreased"} and type(parsed.get("amount")) is int
             if not schema_valid:
                 response_status = "malformed"
                 correct = False
@@ -402,13 +516,40 @@ def score_answer(record: dict[str, Any], answer: str) -> dict[str, Any]:
         "score": 1.0 if correct else 0.0,
         "response_status": response_status,
         "submitted_answer": answer,
-        "reference_answer": record["reference_answer"],
+        # Deliberately no reference_answer: scoring must not become a way to
+        # read the answer key (runs already stripped it; evaluate did not).
         "scoring_method": "deterministic structured comparison against private chart source data",
     }
 
 
 def export_harbor_task(record: dict[str, Any]) -> Path:
-    task_dir = HARBOR_DIR / record["id"]
+    # Validate before any path is built from record fields: a tampered id
+    # must not traverse out of HARBOR_DIR, and category/chart fields are
+    # interpolated into task.toml, so they must be known enum values.
+    if not isinstance(record.get("id"), str) or not _TASK_ID_RE.fullmatch(record["id"]):
+        raise TaskValidationError("Cannot export a task with an invalid id.")
+    if record.get("category") not in DOMAINS or record.get("chart_type") not in {"bar", "line"}:
+        raise TaskValidationError("Cannot export a task with an unknown category or chart type.")
+    if record.get("question_type") not in {"highest", "difference", "trend"} or record.get("difficulty") not in {"easy", "medium"}:
+        raise TaskValidationError("Cannot export a task with an unknown question type or difficulty.")
+    with _export_lock:
+        return _export_harbor_task(record)
+
+
+def _export_harbor_task(record: dict[str, Any]) -> Path:
+    destination = HARBOR_DIR / record["id"]
+    HARBOR_DIR.mkdir(parents=True, exist_ok=True)
+    # Build in staging and swap: re-exporting must not leave stale files
+    # (above all in the agent-visible workspace) from a previous package.
+    task_dir = Path(tempfile.mkdtemp(dir=HARBOR_DIR, prefix=".staging-"))
+    try:
+        return _build_harbor_package(record, task_dir, destination)
+    except Exception:
+        shutil.rmtree(task_dir, ignore_errors=True)
+        raise
+
+
+def _build_harbor_package(record: dict[str, Any], task_dir: Path, destination: Path) -> Path:
     environment_dir = task_dir / "environment"
     workspace_dir = environment_dir / "workspace"
     tests_dir = task_dir / "tests"
@@ -445,7 +586,9 @@ Use an integer for numeric fields. For direction, write `increased` or `decrease
     test_script = tests_dir / "test.sh"
     test_script.write_text("#!/bin/sh\nset -eu\npython3 /tests/verify.py\n", encoding="utf-8")
     (environment_dir / "Dockerfile").write_text(
-        "FROM python:3.11-slim\nWORKDIR /workspace\nCOPY workspace/ /workspace/\nRUN mkdir -p /logs/verifier\nCMD [\"sleep\", \"infinity\"]\n",
+        # Pinned patch release (not the floating 3.11-slim tag) so the
+        # verifier environment is reproducible.
+        "FROM python:3.11.13-slim-bookworm\nWORKDIR /workspace\nCOPY workspace/ /workspace/\nRUN mkdir -p /logs/verifier\nCMD [\"sleep\", \"infinity\"]\n",
         encoding="utf-8",
     )
     oracle = json.dumps(record["target"], ensure_ascii=True, separators=(",", ":"))
@@ -503,14 +646,16 @@ Target schema: Harbor {HARBOR_SCHEMA_VERSION} (Harbor CLI 0.25.x). Install with 
 
 ## Run
 
+From this package directory:
+
 ```bash
-harbor run -p "{task_dir.as_posix()}" -a oracle
+harbor run -p . -a oracle
 ```
 
 Oracle reward should be `1.0`. For a vision-capable agent supported by the installation:
 
 ```bash
-harbor run -p "{task_dir.as_posix()}" -a <agent_name> -m "<provider/model>"
+harbor run -p . -a <agent_name> -m "<provider/model>"
 ```
 
 No paid provider call is made by exporting or running the Oracle. Replace placeholders only after organizer access and a spend limit are configured.
@@ -526,11 +671,16 @@ No paid provider call is made by exporting or running the Oracle. Replace placeh
 The organizer has not confirmed that Harbor is required for Track 2. This bundle follows the Harbor 0.25.x task format; confirm the visual-task agent/image contract before submission.
 '''
     (task_dir / "README.md").write_text(readme, encoding="utf-8")
+    # No seed or generation settings here: the seed deterministically
+    # regenerates the chart data and answer, so it stays server-side with
+    # the private record, not in a distributable package root file.
     (task_dir / "generation.json").write_text(
-        json.dumps({"task_id": record["id"], "image_sha256": record["image_sha256"], "generation_settings": record["generation_settings"], "validation": record["validation"]}, indent=2),
+        json.dumps({"task_id": record["id"], "image_sha256": record["image_sha256"],
+                    "generator_version": GENERATOR_VERSION, "validation": record["validation"]}, indent=2),
         encoding="utf-8",
     )
-    return task_dir
+    _replace_dir(task_dir, destination)
+    return destination
 
 
 def _harbor_verifier_source() -> str:
@@ -542,6 +692,10 @@ answer_path = Path(os.environ.get("VISTALAB_WORKSPACE_DIR", "/workspace")) / "an
 reference_path = Path(os.environ.get("VISTALAB_TESTS_DIR", "/tests")) / "reference.json"
 reward_path = Path(os.environ.get("VISTALAB_REWARD_PATH", "/logs/verifier/reward.txt"))
 reward_path.parent.mkdir(parents=True, exist_ok=True)
+# Fail closed: overwrite any stale reward from a previous run before doing
+# anything that could crash, so a malformed/tampered answer can never
+# inherit an earlier 1.0.
+reward_path.write_text("0.0\\n", encoding="utf-8")
 reward = 0.0
 message = "missing response"
 try:
@@ -554,19 +708,19 @@ try:
         message = "malformed response: expected a JSON object"
     elif kind == "highest":
         schema_valid = set(response) == {"category", "value"} and isinstance(response.get("category"), str) and type(response.get("value")) is int
-        correct = schema_valid and response["category"].strip().casefold() == expected["category"].casefold() and response["value"] == expected["value"]
+        correct = schema_valid and isinstance(expected.get("category"), str) and response["category"].strip().casefold() == expected["category"].casefold() and response["value"] == expected.get("value")
     elif kind == "difference":
         schema_valid = set(response) == {"value"} and type(response.get("value")) is int
-        correct = schema_valid and response["value"] == expected["value"]
+        correct = schema_valid and response["value"] == expected.get("value")
     else:
         schema_valid = set(response) == {"direction", "amount"} and isinstance(response.get("direction"), str) and type(response.get("amount")) is int
-        correct = schema_valid and response["direction"].strip().casefold() == expected["direction"].casefold() and response["amount"] == expected["amount"]
+        correct = schema_valid and isinstance(expected.get("direction"), str) and response["direction"].strip().casefold() == expected["direction"].casefold() and response["amount"] == expected.get("amount")
     reward = 1.0 if correct else 0.0
     if isinstance(response, dict):
         message = "correct" if correct else "incorrect or malformed structured answer"
 except FileNotFoundError:
     message = "missing response"
-except (OSError, ValueError, KeyError, TypeError) as error:
+except Exception:
     message = "malformed response or verifier data"
 reward_path.write_text(f"{reward:.1f}\\n", encoding="utf-8")
 print(message)

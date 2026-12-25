@@ -8,14 +8,16 @@ Target schema: Harbor 1.4 (Harbor CLI 0.25.x). Install with `python -m pip insta
 
 ## Run
 
+From this package directory:
+
 ```bash
-harbor run -p "C:/Users/sures/Downloads/good/backend/data/harbor/f61a42e069cc8768d9d29509" -a oracle
+harbor run -p . -a oracle
 ```
 
 Oracle reward should be `1.0`. For a vision-capable agent supported by the installation:
 
 ```bash
-harbor run -p "C:/Users/sures/Downloads/good/backend/data/harbor/f61a42e069cc8768d9d29509" -a <agent_name> -m "<provider/model>"
+harbor run -p . -a <agent_name> -m "<provider/model>"
 ```
 
 No paid provider call is made by exporting or running the Oracle. Replace placeholders only after organizer access and a spend limit are configured.

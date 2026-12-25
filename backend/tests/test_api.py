@@ -68,7 +68,11 @@ class ApiWorkflowTests(unittest.TestCase):
         self.assertNotIn("reference_answer", task)
         self.assertNotIn("source_data", task)
         self.assertEqual(self.client.get(f"/api/tasks/{task_id}/image").status_code, 200)
-        reference = self.client.get(f"/api/tasks/{task_id}/reference").json()
+        # Reference answers are gated off by default; only an explicit
+        # server-side opt-in enables the local review aid.
+        self.assertEqual(self.client.get(f"/api/tasks/{task_id}/reference").status_code, 403)
+        with patch.dict("os.environ", {"VISTALAB_ALLOW_REFERENCE_ACCESS": "true"}):
+            reference = self.client.get(f"/api/tasks/{task_id}/reference").json()
         self.assertIn("reference_answer", reference)
         self.assertEqual(self.client.get("/api/tasks").json()[0]["id"], task_id)
 

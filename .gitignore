@@ -1,20 +1,40 @@
+# Environment / secrets (.env.example is the only tracked env file)
 .env
 .env.*
 !.env.example
+
+# Python
 __pycache__/
 *.py[cod]
 .venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / frontend build
 node_modules/
 dist/
-tmp/
 *.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
 frontend/.tsbuild/
-submission/handoff/
-docs/organizer-clarifications.md
-output/
+
+# Local generated data: tasks (incl. reference answers), Harbor exports,
+# and evaluation runs (model responses and scores) must never be committed.
 backend/data/tasks/*
 backend/data/harbor/*
+backend/data/runs/*
 !backend/data/tasks/.gitkeep
 !backend/data/harbor/.gitkeep
+!backend/data/runs/.gitkeep
+
+# Misc local output
+tmp/
+output/
+submission/handoff/
+docs/organizer-clarifications.md
+*.log
+.DS_Store
